@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: xbrl-qa-autopro
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: DART_API_KEY
+        value: d22fa303e1657c4b2b6d187ddbff8065d86b9228

@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance"
+            xmlns:link="http://www.xbrl.org/2003/linkbase"
+            xmlns:xlink="http://www.w3.org/1999/xlink"
+            xmlns:ifrs-full="http://xbrl.ifrs.org/taxonomy/2015-03-11/ifrs-full"
+            xmlns:dart-cd="http://dart.fss.or.kr/content/taxo/co/cd/2023-12-31"
+            xmlns:iso4217="http://www.xbrl.org/2003/iso4217"
+            xmlns:xbrldi="http://xbrl.org/2006/xbrldi">
+
+    <!-- Schema Links -->
+    <link:schemaRef xlink:type="simple" xlink:href="http://xbrl.ifrs.org/taxonomy/2015-03-11/ifrs-full/ifrs-full_ent_2015-03-11.xsd"/>
+
+    <!-- Units -->
+    <xbrli:unit id="u_KRW">
+        <xbrli:measure>iso4217:KRW</xbrli:measure>
+    </xbrli:unit>
+
+    <!-- Context 1: Current Period Instant (Consolidated) -->
+    <xbrli:context id="c_cur_instant_con">
+        <xbrli:entity>
+            <xbrli:identifier scheme="http://dart.fss.or.kr/corpCode">00123456</xbrli:identifier>
+        </xbrli:entity>
+        <xbrli:period>
+            <xbrli:instant>2025-12-31</xbrli:instant>
+        </xbrli:period>
+        <xbrli:scenario>
+            <xbrldi:explicitMember dimension="ifrs-full:ConsolidatedAndSeparateInformationDimension">ifrs-full:ConsolidatedMember</xbrldi:explicitMember>
+        </xbrli:scenario>
+    </xbrli:context>
+
+    <!-- Context 2: Current Period Instant (Separate) -->
+    <xbrli:context id="c_cur_instant_sep">
+        <xbrli:entity>
+            <xbrli:identifier scheme="http://dart.fss.or.kr/corpCode">00123456</xbrli:identifier>
+        </xbrli:entity>
+        <xbrli:period>
+            <xbrli:instant>2025-12-31</xbrli:instant>
+        </xbrli:period>
+        <xbrli:scenario>
+            <xbrldi:explicitMember dimension="ifrs-full:ConsolidatedAndSeparateInformationDimension">ifrs-full:SeparateMember</xbrldi:explicitMember>
+        </xbrli:scenario>
+    </xbrli:context>
+
+    <!-- Context 3: Prior Period Instant (Consolidated) -->
+    <xbrli:context id="c_pri_instant_con">
+        <xbrli:entity>
+            <xbrli:identifier scheme="http://dart.fss.or.kr/corpCode">00123456</xbrli:identifier>
+        </xbrli:entity>
+        <xbrli:period>
+            <xbrli:instant>2024-12-31</xbrli:instant>
+        </xbrli:period>
+        <xbrli:scenario>
+            <xbrldi:explicitMember dimension="ifrs-full:ConsolidatedAndSeparateInformationDimension">ifrs-full:ConsolidatedMember</xbrldi:explicitMember>
+        </xbrli:scenario>
+    </xbrli:context>
+
+    <!-- Context 4: Prior Period Instant (Separate) -->
+    <xbrli:context id="c_pri_instant_sep">
+        <xbrli:entity>
+            <xbrli:identifier scheme="http://dart.fss.or.kr/corpCode">00123456</xbrli:identifier>
+        </xbrli:entity>
+        <xbrli:period>
+            <xbrli:instant>2024-12-31</xbrli:instant>
+        </xbrli:period>
+        <xbrli:scenario>
+            <xbrldi:explicitMember dimension="ifrs-full:ConsolidatedAndSeparateInformationDimension">ifrs-full:SeparateMember</xbrldi:explicitMember>
+        </xbrli:scenario>
+    </xbrli:context>
+
+    <!-- Context 5: Current Period Duration (Consolidated) -->
+    <xbrli:context id="c_cur_duration_con">
+        <xbrli:entity>
+            <xbrli:identifier scheme="http://dart.fss.or.kr/corpCode">00123456</xbrli:identifier>
+        </xbrli:entity>
+        <xbrli:period>
+            <xbrli:startDate>2025-01-01</xbrli:startDate>
+            <xbrli:endDate>2025-12-31</xbrli:endDate>
+        </xbrli:period>
+        <xbrli:scenario>
+            <xbrldi:explicitMember dimension="ifrs-full:ConsolidatedAndSeparateInformationDimension">ifrs-full:ConsolidatedMember</xbrldi:explicitMember>
+        </xbrli:scenario>
+    </xbrli:context>
+
+    <!-- Context 6: Prior Period Duration (Consolidated) -->
+    <xbrli:context id="c_pri_duration_con">
+        <xbrli:entity>
+            <xbrli:identifier scheme="http://dart.fss.or.kr/corpCode">00123456</xbrli:identifier>
+        </xbrli:entity>
+        <xbrli:period>
+            <xbrli:startDate>2024-01-01</xbrli:startDate>
+            <xbrli:endDate>2024-12-31</xbrli:endDate>
+        </xbrli:period>
+        <xbrli:scenario>
+            <xbrldi:explicitMember dimension="ifrs-full:ConsolidatedAndSeparateInformationDimension">ifrs-full:ConsolidatedMember</xbrldi:explicitMember>
+        </xbrli:scenario>
+    </xbrli:context>
+
+    <!-- Context 7: Current Duration - Consolidated, Segment Business A (Multi-dimensional Segment) -->
+    <xbrli:context id="c_cur_duration_segment_A">
+        <xbrli:entity>
+            <xbrli:identifier scheme="http://dart.fss.or.kr/corpCode">00123456</xbrli:identifier>
+        </xbrli:entity>
+        <xbrli:period>
+            <xbrli:startDate>2025-01-01</xbrli:startDate>
+            <xbrli:endDate>2025-12-31</xbrli:endDate>
+        </xbrli:period>
+        <xbrli:scenario>
+            <xbrldi:explicitMember dimension="ifrs-full:ConsolidatedAndSeparateInformationDimension">ifrs-full:ConsolidatedMember</xbrldi:explicitMember>
+            <xbrldi:explicitMember dimension="ifrs-full:SegmentsDimension">dart-cd:BusinessSegmentAMember</xbrldi:explicitMember>
+        </xbrli:scenario>
+    </xbrli:context>
+
+    <!-- Context 8: Current Duration - Consolidated, Segment Business B (Multi-dimensional Segment) -->
+    <xbrli:context id="c_cur_duration_segment_B">
+        <xbrli:entity>
+            <xbrli:identifier scheme="http://dart.fss.or.kr/corpCode">00123456</xbrli:identifier>
+        </xbrli:entity>
+        <xbrli:period>
+            <xbrli:startDate>2025-01-01</xbrli:startDate>
+            <xbrli:endDate>2025-12-31</xbrli:endDate>
+        </xbrli:period>
+        <xbrli:scenario>
+            <xbrldi:explicitMember dimension="ifrs-full:ConsolidatedAndSeparateInformationDimension">ifrs-full:ConsolidatedMember</xbrldi:explicitMember>
+            <xbrldi:explicitMember dimension="ifrs-full:SegmentsDimension">dart-cd:BusinessSegmentBMember</xbrldi:explicitMember>
+        </xbrli:scenario>
+    </xbrli:context>
+
+    <!-- === Financial Statement Items === -->
+    
+    <!-- Balance Sheet: Assets, Liabilities, Equity -->
+    <!-- Consolidated (Cur: 2025, Pri: 2024) -->
+    <ifrs-full:CurrentAssets contextRef="c_cur_instant_con" unitRef="u_KRW" decimals="-3">50000000000</ifrs-full:CurrentAssets>
+    <ifrs-full:NonCurrentAssets contextRef="c_cur_instant_con" unitRef="u_KRW" decimals="-3">80000000000</ifrs-full:NonCurrentAssets>
+    <ifrs-full:Assets contextRef="c_cur_instant_con" unitRef="u_KRW" decimals="-3">130000000000</ifrs-full:Assets> <!-- Correct: 50B + 80B = 130B -->
+    
+    <ifrs-full:CurrentLiabilities contextRef="c_cur_instant_con" unitRef="u_KRW" decimals="-3">30000000000</ifrs-full:CurrentLiabilities>
+    <ifrs-full:NonCurrentLiabilities contextRef="c_cur_instant_con" unitRef="u_KRW" decimals="-3">30000000000</ifrs-full:NonCurrentLiabilities>
+    <ifrs-full:Liabilities contextRef="c_cur_instant_con" unitRef="u_KRW" decimals="-3">60000000000</ifrs-full:Liabilities> <!-- Correct: 30B + 30B = 60B -->
+
+    <ifrs-full:Equity contextRef="c_cur_instant_con" unitRef="u_KRW" decimals="-3">70000000000</ifrs-full:Equity>
+    <!-- Accounting Equation QA Check: Assets (130B) = Liabilities (60B) + Equity (70B). Match! -->
+
+    <!-- Separate (Current Period: 2025) - DELIBERATE ERROR FOR QA TESTING -->
+    <ifrs-full:CurrentAssets contextRef="c_cur_instant_sep" unitRef="u_KRW" decimals="-3">35000000000</ifrs-full:CurrentAssets>
+    <ifrs-full:NonCurrentAssets contextRef="c_cur_instant_sep" unitRef="u_KRW" decimals="-3">60000000000</ifrs-full:NonCurrentAssets>
+    <ifrs-full:Assets contextRef="c_cur_instant_sep" unitRef="u_KRW" decimals="-3">95000000000</ifrs-full:Assets>
+    
+    <ifrs-full:Liabilities contextRef="c_cur_instant_sep" unitRef="u_KRW" decimals="-3">40000000000</ifrs-full:Liabilities>
+    <ifrs-full:Equity contextRef="c_cur_instant_sep" unitRef="u_KRW" decimals="-3">50000000000</ifrs-full:Equity> 
+    <!-- QA Mismatch Check: Assets (95B) != Liabilities (40B) + Equity (50B) = 90B. Diff of 5B! -->
+
+    <!-- Consolidated (Prior Period: 2024) -->
+    <ifrs-full:CurrentAssets contextRef="c_pri_instant_con" unitRef="u_KRW" decimals="-3">45000000000</ifrs-full:CurrentAssets>
+    <ifrs-full:NonCurrentAssets contextRef="c_pri_instant_con" unitRef="u_KRW" decimals="-3">75000000000</ifrs-full:NonCurrentAssets>
+    <ifrs-full:Assets contextRef="c_pri_instant_con" unitRef="u_KRW" decimals="-3">120000000000</ifrs-full:Assets>
+    <ifrs-full:Liabilities contextRef="c_pri_instant_con" unitRef="u_KRW" decimals="-3">55000000000</ifrs-full:Liabilities>
+    <ifrs-full:Equity contextRef="c_pri_instant_con" unitRef="u_KRW" decimals="-3">65000000000</ifrs-full:Equity> <!-- Equ=120B. Ok. -->
+
+    <!-- Separate (Prior Period: 2024) -->
+    <ifrs-full:CurrentAssets contextRef="c_pri_instant_sep" unitRef="u_KRW" decimals="-3">30000000000</ifrs-full:CurrentAssets>
+    <ifrs-full:NonCurrentAssets contextRef="c_pri_instant_sep" unitRef="u_KRW" decimals="-3">55000000000</ifrs-full:NonCurrentAssets>
+    <ifrs-full:Assets contextRef="c_pri_instant_sep" unitRef="u_KRW" decimals="-3">85000000000</ifrs-full:Assets>
+    <ifrs-full:Liabilities contextRef="c_pri_instant_sep" unitRef="u_KRW" decimals="-3">35000000000</ifrs-full:Liabilities>
+    <ifrs-full:Equity contextRef="c_pri_instant_sep" unitRef="u_KRW" decimals="-3">50000000000</ifrs-full:Equity> <!-- Ok. -->
+
+
+    <!-- Income Statement Check: Revenue, CostOfSales, Profit, Expenses, NetIncome -->
+    <!-- Consolidated Current Period (Duration: 2025-01-01 to 2025-12-31) -->
+    <ifrs-full:Revenue contextRef="c_cur_duration_con" unitRef="u_KRW" decimals="-3">180000000000</ifrs-full:Revenue>
+    
+    <!-- Negated Check: In XBRL, Cost of Sales is an expense, usually positive in the XML, but displayed as negative in UI.
+         If a company enters raw XML with a NEGATIVE value (e.g. -110B), it is typically a double negation bug when processed by standard presentation linkbases.
+         Let's include positive for Consolidated (Correct) and negative for Segment A (Incorrect/Negative Warning) to test QA! -->
+    <ifrs-full:CostOfSales contextRef="c_cur_duration_con" unitRef="u_KRW" decimals="-3">110000000000</ifrs-full:CostOfSales> <!-- Correct (positive in XML, UI will negate it for subtraction) -->
+    <ifrs-full:GrossProfit contextRef="c_cur_duration_con" unitRef="u_KRW" decimals="-3">70000000000</ifrs-full:GrossProfit>
+    
+    <ifrs-full:ResearchAndDevelopmentExpense contextRef="c_cur_duration_con" unitRef="u_KRW" decimals="-3">15000000000</ifrs-full:ResearchAndDevelopmentExpense>
+    <ifrs-full:SellingGeneralAndAdministrativeExpense contextRef="c_cur_duration_con" unitRef="u_KRW" decimals="-3">25000000000</ifrs-full:SellingGeneralAndAdministrativeExpense>
+    <ifrs-full:ProfitLossFromOperatingActivities contextRef="c_cur_duration_con" unitRef="u_KRW" decimals="-3">30000000000</ifrs-full:ProfitLossFromOperatingActivities> <!-- Correct: 70B - 15B - 25B = 30B -->
+    
+    <ifrs-full:IncomeTaxExpense contextRef="c_cur_duration_con" unitRef="u_KRW" decimals="-3">8000000000</ifrs-full:IncomeTaxExpense>
+    <ifrs-full:ProfitLoss contextRef="c_cur_duration_con" unitRef="u_KRW" decimals="-3">22000000000</ifrs-full:ProfitLoss> <!-- Net Income: 30B - 8B = 22B -->
+
+
+    <!-- Consolidated Prior Period (Duration: 2024-01-01 to 2024-12-31) -->
+    <ifrs-full:Revenue contextRef="c_pri_duration_con" unitRef="u_KRW" decimals="-3">150000000000</ifrs-full:Revenue>
+    <ifrs-full:CostOfSales contextRef="c_pri_duration_con" unitRef="u_KRW" decimals="-3">95000000000</ifrs-full:CostOfSales>
+    <ifrs-full:GrossProfit contextRef="c_pri_duration_con" unitRef="u_KRW" decimals="-3">55000000000</ifrs-full:GrossProfit>
+    <ifrs-full:ResearchAndDevelopmentExpense contextRef="c_pri_duration_con" unitRef="u_KRW" decimals="-3">12000000000</ifrs-full:ResearchAndDevelopmentExpense>
+    <ifrs-full:SellingGeneralAndAdministrativeExpense contextRef="c_pri_duration_con" unitRef="u_KRW" decimals="-3">23000000000</ifrs-full:SellingGeneralAndAdministrativeExpense>
+    <ifrs-full:ProfitLossFromOperatingActivities contextRef="c_pri_duration_con" unitRef="u_KRW" decimals="-3">20000000000</ifrs-full:ProfitLossFromOperatingActivities>
+    <ifrs-full:IncomeTaxExpense contextRef="c_pri_duration_con" unitRef="u_KRW" decimals="-3">5000000000</ifrs-full:IncomeTaxExpense>
+    <ifrs-full:ProfitLoss contextRef="c_pri_duration_con" unitRef="u_KRW" decimals="-3">15000000000</ifrs-full:ProfitLoss>
+
+
+    <!-- Segment A Current Period (Duration 2025) - DOUBLE NEGATION ERROR FOR QA -->
+    <ifrs-full:Revenue contextRef="c_cur_duration_segment_A" unitRef="u_KRW" decimals="-3">100000000000</ifrs-full:Revenue>
+    <!-- Deliberate Error: Under K-IFRS XBRL guidelines, expenses should be reported as positive. Reporting negative causes a warning. -->
+    <ifrs-full:CostOfSales contextRef="c_cur_duration_segment_A" unitRef="u_KRW" decimals="-3">-60000000000</ifrs-full:CostOfSales> <!-- WARNING: Negated attribute / sign check violation! Value should be positive. -->
+    <ifrs-full:GrossProfit contextRef="c_cur_duration_segment_A" unitRef="u_KRW" decimals="-3">40000000000</ifrs-full:GrossProfit>
+    <ifrs-full:ProfitLoss contextRef="c_cur_duration_segment_A" unitRef="u_KRW" decimals="-3">12000000000</ifrs-full:ProfitLoss>
+
+    <!-- Segment B Current Period (Duration 2025) -->
+    <ifrs-full:Revenue contextRef="c_cur_duration_segment_B" unitRef="u_KRW" decimals="-3">80000000000</ifrs-full:Revenue>
+    <ifrs-full:CostOfSales contextRef="c_cur_duration_segment_B" unitRef="u_KRW" decimals="-3">50000000000</ifrs-full:CostOfSales>
+    <ifrs-full:GrossProfit contextRef="c_cur_duration_segment_B" unitRef="u_KRW" decimals="-3">30000000000</ifrs-full:GrossProfit>
+    <ifrs-full:ProfitLoss contextRef="c_cur_duration_segment_B" unitRef="u_KRW" decimals="-3">10000000000</ifrs-full:ProfitLoss>
+
+</xbrli:xbrl>

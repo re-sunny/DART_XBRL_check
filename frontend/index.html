@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-IFRS XBRL 공시 최적화 분석 플랫폼</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="static/style.css?v=1.0.5">
+    <!-- FontAwesome for professional icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-glowing-circle">
+                    <i class="fa-solid fa-code-compare logo-icon"></i>
+                </div>
+                <div>
+                    <h1>XBRL-QA</h1>
+                    <span class="logo-subtext">AutoPro Engine</span>
+                </div>
+            </div>
+
+            <nav class="nav-links">
+                <button class="nav-btn active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>종합 대시보드</span>
+                </button>
+                <button class="nav-btn" data-tab="import">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>공시 파일/API 수집</span>
+                </button>
+                <button class="nav-btn" data-tab="statements">
+                    <i class="fa-solid fa-table"></i>
+                    <span>재무제표 2D 조회</span>
+                </button>
+                <button class="nav-btn" data-tab="validation">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>정합성 검증 (QA)</span>
+                    <span class="badge" id="badge-errors-count">0</span>
+                </button>
+
+                <button class="nav-btn" data-tab="guide">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>DSD / XBRL 가이드</span>
+                </button>
+            </nav>
+
+            <div class="version-info">
+                <p>System Version 1.0.0</p>
+                <p class="status-online"><span class="pulse-dot"></span> Engine Connected</p>
+            </div>
+        </aside>
+
+        <!-- Main Body -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-title-area">
+                    <h2>K-IFRS XBRL 공시 최적화 분석 플랫폼</h2>
+                    <p class="header-description">다차원 테이블 피벗 분석, 주석 및 특수관계자 거래 계정 정밀 대사 및 자동 QA 검증 엔진</p>
+                </div>
+
+                <div class="header-actions">
+                    <button class="btn btn-demo" id="btn-load-demo">
+                        <i class="fa-solid fa-database"></i> 데모 데이터 로드
+                    </button>
+                </div>
+            </header>
+
+            <!-- Loading Spinner Overlay -->
+            <div id="loading-overlay" class="hidden">
+                <div class="spinner-container">
+                    <div class="glowing-spinner"></div>
+                    <p id="loading-msg">XBRL 문서를 정제 및 다차원 웹 테이블로 변환하는 중...</p>
+                </div>
+            </div>
+
+            <!-- Content Tabs -->
+            <section class="tab-content" id="tab-dashboard">
+                <!-- Empty State Dashboard View -->
+                <div class="card empty-dashboard-card" id="empty-dashboard-state"
+                    style="text-align: center; padding: 60px 24px; border: 1px dashed rgba(255,255,255,0.08); background: rgba(255,255,255,0.01); border-radius: 8px;">
+                    <div style="font-size: 48px; color: var(--text-secondary); margin-bottom: 16px;">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <h3 style="color: #fff; margin-bottom: 8px;">대시보드 데이터 시각화 준비</h3>
+                    <p
+                        style="color: var(--text-secondary); font-size: 13.5px; max-width: 480px; margin: 0 auto 20px auto; line-height: 1.6;">
+                        현재 장착된 공시 데이터가 없습니다. 좌측 메뉴의 <strong>[공시 파일/API 수집]</strong> 탭에서 기업명을 검색하거나 파일을 올려 분석을 개시하세요.
+                    </p>
+                    <button class="btn btn-primary" onclick="document.querySelector('[data-tab=import]').click()"
+                        style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); border: none; border-radius: 6px; padding: 10px 20px; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> 데이터 수집 탭으로 이동
+                    </button>
+                </div>
+
+                <!-- Stats Panel (Initially hidden, revealed on data load) -->
+                <div class="stats-panel card hidden" id="stats-panel">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-circle-info"></i> 분석 요약 정보</h3>
+                        <span class="file-name-badge" id="info-filename">mock_dart_disclosure.xbrl</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-title">다차원 컨텍스트(Contexts)</span>
+                            <span class="stat-value" id="stat-contexts">0</span>
+                            <span class="stat-desc">기간 및 회원(Member) 구성</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-title">추출된 총 팩트(Facts)</span>
+                            <span class="stat-value" id="stat-facts">0</span>
+                            <span class="stat-desc">개별 회계 수치 데이터</span>
+                        </div>
+                        <div class="stat-card success">
+                            <span class="stat-title">검증 통과 규칙</span>
+                            <span class="stat-value text-success" id="stat-pass">0</span>
+                            <span class="stat-desc">회계 등식 및 기입 기준 일치</span>
+                        </div>
+                        <div class="stat-card danger">
+                            <span class="stat-title">QA 위반 사항 (검출 오류)</span>
+                            <span class="stat-value text-danger" id="stat-failures">0</span>
+                            <span class="stat-desc">대차대조 불일치 및 기입 오류</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Account Structure Chart (Initially hidden, revealed on data load) -->
+                <div class="card visual-structure-card hidden" id="visual-structure-card" style="margin-top: 24px;">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-chart-bar"></i> 주요 재무 구조 시각화 (K-IFRS 핵심 자산/부채/자본 비중)</h3>
+                    </div>
+                    <div style="padding: 24px; display: flex; flex-direction: column; gap: 20px;">
+
+                        <!-- Assets Bar -->
+                        <div>
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 6px;">
+                                <span style="font-weight: 600; color: #fff;"><i class="fa-solid fa-circle"
+                                        style="color: #3b82f6; font-size: 10px; margin-right: 6px;"></i>자산총계 (Total
+                                    Assets)</span>
+                                <span id="visual-val-assets" style="font-weight: bold; color: #3b82f6;">0 원</span>
+                            </div>
+                            <div
+                                style="height: 12px; background: rgba(255,255,255,0.05); border-radius: 6px; overflow: hidden;">
+                                <div id="visual-bar-assets"
+                                    style="width: 0%; height: 100%; background: linear-gradient(90deg, #3b82f6, #60a5fa); border-radius: 6px; transition: width 0.8s ease;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Liabilities vs Equity stacked bar -->
+                        <div>
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 8px;">
+                                <span style="font-weight: 600; color: #fff;">부채 및 자본 구성 (Liabilities & Equity)</span>
+                                <div>
+                                    <span style="font-size: 12px; color: var(--text-secondary); margin-right: 12px;">
+                                        <i class="fa-solid fa-circle"
+                                            style="color: #f59e0b; font-size: 8px; margin-right: 4px;"></i>부채: <strong
+                                            id="visual-val-liab" style="color: #f59e0b;">0 원</strong>
+                                    </span>
+                                    <span style="font-size: 12px; color: var(--text-secondary);">
+                                        <i class="fa-solid fa-circle"
+                                            style="color: #10b981; font-size: 8px; margin-right: 4px;"></i>자본: <strong
+                                            id="visual-val-equity" style="color: #10b981;">0 원</strong>
+                                    </span>
+                                </div>
+                            </div>
+                            <div
+                                style="height: 16px; background: rgba(255,255,255,0.05); border-radius: 8px; overflow: hidden; display: flex;">
+                                <div id="visual-bar-liab"
+                                    style="width: 0%; height: 100%; background: #f59e0b; transition: width 0.8s ease;">
+                                </div>
+                                <div id="visual-bar-equity"
+                                    style="width: 0%; height: 100%; background: #10b981; transition: width 0.8s ease;">
+                                </div>
+                            </div>
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); margin-top: 6px;">
+                                <span id="visual-pct-liab">부채비율: 0%</span>
+                                <span id="visual-pct-equity">자본비율: 0%</span>
+                            </div>
+                        </div>
+
+                        <!-- QA Equation visual link check -->
+                        <div
+                            style="display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 6px; padding: 12px; margin-top: 8px;">
+                            <div id="visual-eq-icon" style="font-size: 20px;">
+                                <i class="fa-solid fa-circle-check text-success"></i>
+                            </div>
+                            <div>
+                                <h5 style="margin: 0; color: #fff; font-size: 12.5px;">자산 = 부채 + 자본 검증 결과</h5>
+                                <p id="visual-eq-text"
+                                    style="margin: 2px 0 0 0; font-size: 11.5px; color: var(--text-secondary);">양측 일치
+                                    (차액 0원)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Warning Alerts Widget -->
+                <div class="summary-alerts-widget card hidden" id="summary-alerts-widget">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-triangle-exclamation text-warning"></i> 조치 필요 위반 사항 (QA Alerts)</h3>
+                        <span class="alert-count-banner" id="alert-summary-count">2개 항목 이상 검출됨</span>
+                    </div>
+                    <div class="alert-list-nested" id="dashboard-alert-list">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Import Data Tab -->
+            <section class="tab-content hidden" id="tab-import">
+
+                <!-- DART Live Fetch Section -->
+                <div class="card fetch-card" style="margin-top: 24px;">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-cloud-arrow-down"></i> 금융감독원 DART 실시간 공시 수집 및 정합성 검사</h3>
+                    </div>
+                    <div class="fetch-form-grid">
+                        <div class="form-group">
+                            <label for="input-api-key" class="form-label">OpenDART 인증키 (API Key)</label>
+                            <input type="password" id="input-api-key" class="form-control width-full"
+                                value="d22fa303e1657c4b2b6d187ddbff8065d86b9228" placeholder="40자리 DART Open API 인증키">
+                            <small class="helper-text">사용자의 OpenDART API 키가 연결되었습니다.</small>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">공시 수집 대상 선택 (기업명 또는 접수번호 입력)</label>
+                            <div class="input-with-button" style="display: flex; gap: 8px;">
+                                <input type="text" id="input-corp-name" class="form-control"
+                                    style="flex: 1.5; min-width: 140px;" placeholder="기업명 입력 (예: 삼성전자)" value="삼성전자"
+                                    oninput="this.value = this.value.toUpperCase()">
+                                <span
+                                    style="align-self: center; color: var(--text-secondary); font-size: 11px;">또는</span>
+                                <input type="text" id="input-rcept-no" class="form-control"
+                                    style="flex: 1; min-width: 110px;" placeholder="14자리 접수번호"
+                                    oninput="this.value = this.value.toUpperCase()">
+                                <button class="btn btn-primary" id="btn-fetch-dart" style="line-height: normal;">
+                                    <i class="fa-solid fa-circle-play"></i> 실시간 수집 실행
+                                </button>
+                            </div>
+                            <small class="helper-text">
+                                기업명을 입력하면 해당 기업의 **최근 정기 공시(사업/반기/분기 보고서)** 중 활성화된 XBRL을 자동 선별합니다.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Statements View Tab -->
+            <section class="tab-content hidden" id="tab-statements">
+                <div class="card grid-card">
+                    <div class="card-header flex-header" style="flex-wrap: wrap; gap: 12px;">
+                        <div>
+                            <h3><i class="fa-solid fa-list-check"></i> K-IFRS 재무제표 2D 피벗 테이블</h3>
+                            <p class="sub-text">LineItems(행), Member/Dimension/Context(열) 다차원 메타데이터 정제 뷰</p>
+                        </div>
+                        <div class="header-buttons" style="display: flex; gap: 8px; margin-left: auto;">
+                            <button class="btn btn-secondary" id="btn-download-raw"
+                                style="display: none; background: rgba(59, 130, 246, 0.15); border: 1px dashed var(--accent); color: var(--accent); align-items: center; gap: 6px; font-weight: 500; font-size: 12.5px;">
+                                <i class="fa-solid fa-file-code"></i> 원본 XBRL 파일 다운로드
+                            </button>
+                            <button class="btn btn-primary" id="btn-export-excel" disabled>
+                                <i class="fa-solid fa-file-excel"></i> Excel 파일 다운로드
+                            </button>
+                            <button class="btn btn-demo" id="btn-export-package" disabled
+                                style="background: rgba(16, 185, 129, 0.15); border: 1px dashed #10b981; color: #10b981; align-items: center; gap: 6px; font-weight: 500; font-size: 12.5px;">
+                                <i class="fa-solid fa-file-zipper"></i> 공시 패키지(ZIP) 다운로드
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Report Tab Bar + Search Controls -->
+                    <div class="statement-toolbar">
+                        <!-- Report Tab Buttons -->
+                        <div class="report-tabs" id="report-tab-group">
+                            <button class="report-tab-btn active" data-cat="all">
+                                <i class="fa-solid fa-layer-group"></i> 전체
+                            </button>
+                            <button class="report-tab-btn" data-cat="BS">
+                                <i class="fa-solid fa-scale-balanced"></i> 재무상태표 <span class="tab-count"
+                                    id="tab-count-BS"></span>
+                            </button>
+                            <button class="report-tab-btn" data-cat="IS">
+                                <i class="fa-solid fa-chart-line"></i> 손익계산서 <span class="tab-count"
+                                    id="tab-count-IS"></span>
+                            </button>
+                            <button class="report-tab-btn" data-cat="CF">
+                                <i class="fa-solid fa-money-bill-transfer"></i> 현금흐름표 <span class="tab-count"
+                                    id="tab-count-CF"></span>
+                            </button>
+                            <button class="report-tab-btn" data-cat="Notes">
+                                <i class="fa-solid fa-file-lines"></i> 주석/기타 <span class="tab-count"
+                                    id="tab-count-Notes"></span>
+                            </button>
+                        </div>
+                        <!-- Search + Hide Empty -->
+                        <div class="statement-toolbar-right">
+                            <div style="position: relative;">
+                                <i class="fa-solid fa-magnifying-glass"
+                                    style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 11px;"></i>
+                                <input type="text" id="statements-search-input" placeholder="계정과목 검색..."
+                                    class="form-control"
+                                    style="padding-left: 28px; width: 160px; height: 32px; font-size: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 4px; color: #fff;">
+                            </div>
+                            <label
+                                style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); cursor: pointer; user-select: none;">
+                                <input type="checkbox" id="statements-hide-empty-check" checked
+                                    style="cursor: pointer;">
+                                <span>비어있는 행 숨기기</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="table-scroll-wrapper" id="statements-table-container">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-calculator"></i>
+                            <p>재무제표 데이터를 조회하려면 먼저 XBRL 파일을 업로드하거나 데모 데이터를 가져오세요.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Validation Tab -->
+            <section class="tab-content hidden" id="tab-validation">
+                <div class="card">
+                    <div class="card-header flex-header">
+                        <div>
+                            <h3><i class="fa-solid fa-clipboard-check"></i> 자동 정합성 검증 엔진 (QA Rules Board)</h3>
+                            <p class="sub-text">K-IFRS 회계 공식 대차평균 대사 및 부호 속성(Negated Tag) 일치 유효성 검사</p>
+                        </div>
+                        <div class="validation-filters">
+                            <select id="select-filter-status" class="form-control">
+                                <option value="all">모든 검증 사항 (전체)</option>
+                                <option value="fail">오류 및 경고 (FAIL)</option>
+                                <option value="pass">정상 통과 사항 (PASS)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="validation-list" id="validation-list-root">
+                        <!-- Populated by JS -->
+                        <div class="empty-state">
+                            <i class="fa-solid fa-shield-clock"></i>
+                            <p>정합성 검증을 수행하려면 XBRL 공시 자료를 로드해 주십시오.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Guide Tab -->
+            <section class="tab-content hidden" id="tab-guide">
+                <div class="grid-2-col">
+                    <div class="card guide-card">
+                        <h3><i class="fa-solid fa-circle-nodes"></i> XBRL 정기공시 프로세스</h3>
+                        <p>한국 금융감독원 DART에 정기보고서를 제출하기 위해서는 <strong>DSD 파일</strong>과 <strong>XBRL(IXD) 파일</strong> 두 가지
+                            핵심 자산을 작성하고 검사해야 합니다.</p>
+
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="num">1</div>
+                                <div>
+                                    <h4>DSD 구조문서 작성 (다트 편집기)</h4>
+                                    <p>본문 텍스트, 구조 정보 등을 포함하는 기본 틀인 `.dsd` 파일을 다트 편집기 프로그램으로 작성합니다.</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="num">2</div>
+                                <div>
+                                    <h4>XBRL 인스턴스/Inline 생성 (재무제표 작성기)</h4>
+                                    <p>재무제표 및 주석에 K-IFRS 택사노미 태그를 각 셀의 값에 맵핑(Tagging)하여 `.ixd` 파일로 추출합니다.</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="num">3</div>
+                                <div>
+                                    <h4>상호 대사 검증 (공시 대사 & QA)</h4>
+                                    <p>표준 계정과목 맵핑이 올바른지, 음수 부호 기입 오류(Negated Flag)는 없는지, DSD 내 숫자와 XBRL 파일 내 숫자가 일치 유무를
+                                        대사 검증합니다.</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="num">4</div>
+                                <div>
+                                    <h4>DSD에 IXD 삽입 및 최종 공시제출</h4>
+                                    <p>검증된 `.ixd` 파일을 다트 편집기 내의 재무제표 탭에 삽입하고 종합하여 접수시스템을 통해 송신합니다.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card guide-card-dark">
+                        <h3><i class="fa-solid fa-triangle-exclamation text-error"></i> 주요 QA 테스트 케이스 요약</h3>
+                        <p>본 검증 솔루션(QA Engine)에서 자동 추적 및 검증 처리하는 핵심 에러유형 가이드:</p>
+
+                        <ul class="guide-bullets">
+                            <li>
+                                <strong>대차대조 불일치 (Balance Sheet Discrepancy)</strong>
+                                <span>자산총계 &ne; 부채총계 + 자본총계 오류. 수동 데이터 입력 시 가장 흔하게 발생하며 오차 금액과 원인 계정을 찾아 경고합니다.</span>
+                            </li>
+                            <li>
+                                <strong>비용/원가 음수 기입 부호 오류 (Negated Sign Violation)</strong>
+                                <span>매출원가, 판관비, 법인세비용 등 비용 항목은 계정과목 사전 속성에 의해 차변/대변 정의가 결정되어 있으므로 **XML 데이터 상 반드시
+                                    양수(Positive)로 부호 부착 기입**해야 합니다. 부호를 음수로 잘못 태깅하는 경우의 결함을 진단합니다.</span>
+                            </li>
+                            <li>
+                                <strong>서브 서브 토탈 계산 논리 검증 (Math Aggregation)</strong>
+                                <ul>
+                                    <li>유동자산 + 비유동자산 = 자산총계 확인</li>
+                                    <li>매출액 - 매출원가 = 매출총이익 정합성 확인</li>
+                                    <li>매출총이익 - 경상연구개발비 - 판관비 = 영업이익 확인</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Auto-Diff Checker Tab -->
+            <section class="tab-content hidden" id="tab-diff">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-code-compare"></i> 공시 데이터 자동 대사 비교 (Diff Checker)</h3>
+                        <p class="sub-text">작성 중인 Draft 버전과 최종 승인된 Audited 공시 보고서 간의 수치 변경, 신규/삭제 계정 자동 감지</p>
+                    </div>
+
+                    <div class="diff-uploader-grid"
+                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+                        <div class="uploader-box card"
+                            style="border: 2px dashed rgba(255, 255, 255, 0.05); text-align: center; padding: 24px; border-radius: var(--radius-md);">
+                            <h4>📂 이전/Draft 버전 (.xbrl, .xml)</h4>
+                            <input type="file" id="diff-file-a" accept=".xml,.xbrl"
+                                style="margin-top: 12px; display: block; width: 100%;">
+                        </div>
+                        <div class="uploader-box card"
+                            style="border: 2px dashed rgba(255, 255, 255, 0.05); text-align: center; padding: 24px; border-radius: var(--radius-md);">
+                            <h4>📂 신규/Audited 버전 (.xbrl, .xml)</h4>
+                            <input type="file" id="diff-file-b" accept=".xml,.xbrl"
+                                style="margin-top: 12px; display: block; width: 100%;">
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-bottom: 24px;">
+                        <button class="btn btn-primary" id="btn-run-diff" style="padding: 10px 24px; font-size: 14px;">
+                            <i class="fa-solid fa-arrows-cross"></i> 두 파일 대사 비교 실행
+                        </button>
+                    </div>
+
+                    <!-- Diff Results Dashboard -->
+                    <div id="diff-results-area" class="hidden">
+                        <div class="stats-grid" style="margin-bottom: 24px;">
+                            <div class="stat-card success">
+                                <span class="stat-title">추가된 계정과목</span>
+                                <span class="stat-value text-success" id="diff-stat-added">0</span>
+                            </div>
+                            <div class="stat-card danger">
+                                <span class="stat-title">삭제된 계정과목</span>
+                                <span class="stat-value text-danger" id="diff-stat-deleted">0</span>
+                            </div>
+                            <div class="stat-card warning">
+                                <span class="stat-title">수치 변경 항목</span>
+                                <span class="stat-value text-warning" id="diff-stat-modified">0</span>
+                            </div>
+                        </div>
+
+                        <!-- 1. Modified Values Table -->
+                        <div class="card" style="margin-bottom: 20px;">
+                            <div class="card-header">
+                                <h3>수치 변동 내역 (Reconciled Numeric Values)</h3>
+                            </div>
+                            <div class="table-scroll-wrapper" id="diff-table-modified-container">
+                                <!-- JS Populated -->
+                            </div>
+                        </div>
+
+                        <div class="grid-2-col">
+                            <!-- 2. Added tags table -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>추가된 계정과목</h3>
+                                </div>
+                                <div class="table-scroll-wrapper" id="diff-table-added-container">
+                                    <!-- JS Populated -->
+                                </div>
+                            </div>
+
+                            <!-- 3. Deleted tags table -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>삭제된 계정과목</h3>
+                                </div>
+                                <div class="table-scroll-wrapper" id="diff-table-deleted-container">
+                                    <!-- JS Populated -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Conversion Toolbox Tab -->
+            <section class="tab-content hidden" id="tab-tools">
+                <div class="grid-2-col">
+                    <!-- DSD Parsing Tool -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-tree"></i> DSD XML 구조 분석기</h3>
+                            <p class="sub-text">BeautifulSoup 기반 DART DSD 서식 XML을 파싱하여 계층 구조 및 테이블 요소를 식별합니다.</p>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <input type="file" id="dsd-file-input" accept=".xml,.dsd" class="form-control width-full"
+                                style="margin-bottom: 12px;">
+                            <button class="btn btn-primary width-full" id="btn-parse-dsd">
+                                <i class="fa-solid fa-rectangle-list"></i> DSD 구조 분석 실행
+                            </button>
+                        </div>
+                        <div class="table-scroll-wrapper" id="dsd-results-container"
+                            style="max-height: 400px; overflow-y: auto;">
+                            <!-- Populated on parse -->
+                            <div class="empty-state">
+                                <i class="fa-solid fa-sitemap"></i>
+                                <p>DSD 파일을 로드하면 문서 레이아웃의 트리 형태가 표시됩니다.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Excel -> XBRL Converter Tool -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-file-excel"></i> Excel ➔ XBRL 재변환 엔진</h3>
+                            <p class="sub-text">작성 또는 편집이 완료된 2D Excel 보고서(.xlsx)를 표준 XBRL 재무제표 원문 인스턴스 XML 문서로
+                                마이그레이션합니다.</p>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <input type="file" id="excel-to-xbrl-input" accept=".xlsx" class="form-control width-full"
+                                style="margin-bottom: 12px;">
+                            <button class="btn btn-demo width-full" id="btn-convert-excel">
+                                <i class="fa-solid fa-circle-down"></i> XBRL 인스턴스 XML 변환 다운로드
+                            </button>
+                        </div>
+                        <div id="convert-success-area" class="hidden"
+                            style="background-color: var(--success-bg); border-left: 4px solid var(--success); padding: 16px; border-radius: var(--radius-md); font-size: 13px;">
+                            <p class="text-success" style="font-weight: 600; margin-bottom: 6px;"><i
+                                    class="fa-solid fa-check-double"></i> 양방향 변환 성공!</p>
+                            <span>Pandas & openpyxl로 업로드된 정규 셀 격자를 매핑하여 유효한 K-IFRS XBRL XML 규격을 생성하고 인스턴스 문서 다운로드가
+                                시작되었습니다.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="static/app.js?v=1.0.6"></script>
+</body>
+
+</html>
