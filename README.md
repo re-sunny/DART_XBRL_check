@@ -1,4 +1,4 @@
-# K-IFRS XBRL 공시 최적화 분석 플랫폼
+# DART XBRL 공시 최적화 분석 플랫폼
 
 **XBRL-QA AutoPro Engine** — 금융감독원(DART) 공시 데이터 실시간 수집, 다차원 피벗 분석, K-IFRS 정합성 자동 검증 및 DSD 대사 엔진을 제공하는 FastAPI 기반 풀스택 플랫폼입니다.
 
